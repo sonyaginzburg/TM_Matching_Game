@@ -12,7 +12,7 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.example.tmmatchinggame.R;
 
-import lib.Utils;
+import com.example.tmmatchinggame.classes.Utils;
 
 
 public class SettingsActivity extends AppCompatActivity {
