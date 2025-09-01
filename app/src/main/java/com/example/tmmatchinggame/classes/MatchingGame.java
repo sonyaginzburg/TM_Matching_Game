@@ -86,4 +86,17 @@ public class MatchingGame {
         return firstSelectedCard != null && secondSelectedCard != null;
     }
 
+    public void shuffleCards() {
+        Collections.shuffle(cards);
+
+        for (Card card : cards) {
+            card.setFlipped(false);
+            card.setMatched(false);
+        }
+
+        matchesFound = 0;
+        firstSelectedCard = null;
+        secondSelectedCard = null;
+        isCheckingMatch = false;
+    }
 }
