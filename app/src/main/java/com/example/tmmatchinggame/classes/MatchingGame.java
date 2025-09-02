@@ -18,6 +18,17 @@ public class MatchingGame {
         initializeGame(uniqueCards);
     }
 
+    // Constructor to restore game from saved state
+    public MatchingGame(List<Card> reconstructedCards, int matchesFound, int firstCardPos, int secondCardPos) {
+        this.cards = reconstructedCards;
+        this.matchesFound = matchesFound;
+
+        //note for sonya to check this
+        resetSelections();
+    }
+
+
+
     public void initializeGame(List<Card> uniqueCards) {
         cards = new ArrayList<>();
         for (Card card : uniqueCards) {
@@ -33,8 +44,28 @@ public class MatchingGame {
         isCheckingMatch = false;
     }
 
+
     public List<Card> getCards() {
         return cards;
+    }
+
+    //Methods for restoring game from saved state
+    public int getMatchesFound() {
+        return matchesFound;
+    }
+
+    public int getFirstCardPos() {
+        if (firstSelectedCard == null) {
+            return -1;
+        }
+        return cards.indexOf(firstSelectedCard);
+    }
+
+    public int getSecondCardPos() {
+        if (secondSelectedCard == null) {
+            return -1;
+        }
+        return cards.indexOf(secondSelectedCard);
     }
 
     public boolean selectCard(int position) {

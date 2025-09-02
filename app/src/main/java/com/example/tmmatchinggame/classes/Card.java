@@ -13,6 +13,14 @@ public class Card {
         this.isFlipped = false;
     }
 
+    //constructor to recreate card from saved state
+    public Card(int id, int image, boolean isMatched, boolean isFlipped){
+        this.id = id;
+        this.image = image;
+        this.isMatched = isMatched;
+        this.isFlipped = isFlipped;
+    }
+
     public void setId(int id) {
         this.id = id;
     }

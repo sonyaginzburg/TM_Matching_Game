@@ -15,6 +15,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Handler;
@@ -32,7 +33,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
+
+    //keys for saving the game state during rotation
+    private static final String KEY_CARD_IDS = "cardIds";
+    private static final String KEY_CARD_IMAGES = "cardImages";
+    private static final String KEY_CARD_FLIPPED_STATES = "cardFlippedStates";
+    private static final String KEY_CARD_MATCHED_STATES = "cardMatchedStates";
+    private static final String KEY_MATCHES_FOUND = "matchesFound";
+    private static final String KEY_FIRST_SELECTED_POS = "firstSelectedPos";
+    private static final String KEY_SECOND_SELECTED_POS = "secondSelectedPos";
+
+
     private boolean mUseAutoSave;
+    private MatchingGame mGame;
 
     private String mKEY_AUTO_SAVE;
 
@@ -43,6 +56,74 @@ public class MainActivity extends AppCompatActivity {
     private List<Card> uniqueCards;
 
     private ActivityMainBinding binding;
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+
+        //check game exists before trying to save it.
+        if (gameLogic != null) {
+            List<Card> cards = gameLogic.getCards();
+            int cardCount = cards.size();
+
+            // Create simple arrays to hold the state of all cards.
+            int[] cardIds = new int[cardCount];
+            int[] cardImages = new int[cardCount];
+            boolean[] cardFlippedStates = new boolean[cardCount];
+            boolean[] cardMatchedStates = new boolean[cardCount];
+
+            // Loop through your game's cards and extract their data.
+            for (int i = 0; i < cardCount; i++) {
+                Card card = cards.get(i);
+                cardIds[i] = card.getId();
+                cardImages[i] = card.getImage();
+                cardFlippedStates[i] = card.isFlipped();
+                cardMatchedStates[i] = card.isMatched();
+            }
+
+            // Put the simple arrays into the 'outState' Bundle.
+            outState.putIntArray(KEY_CARD_IDS, cardIds);
+            outState.putIntArray(KEY_CARD_IMAGES, cardImages);
+            outState.putBooleanArray(KEY_CARD_FLIPPED_STATES, cardFlippedStates);
+            outState.putBooleanArray(KEY_CARD_MATCHED_STATES, cardMatchedStates);
+
+            // Save the number of matches found and the positions of the selected cards
+            outState.putInt(KEY_MATCHES_FOUND, gameLogic.getMatchesFound());
+            outState.putInt(KEY_FIRST_SELECTED_POS, gameLogic.getFirstCardPos());
+            outState.putInt(KEY_SECOND_SELECTED_POS, gameLogic.getSecondCardPos());
+        }
+    }
+
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+
+        // Get the simple arrays and values back from the Bundle.
+        int[] cardIds = savedInstanceState.getIntArray(KEY_CARD_IDS);
+        int[] cardImages = savedInstanceState.getIntArray(KEY_CARD_IMAGES);
+        boolean[] cardFlippedStates = savedInstanceState.getBooleanArray(KEY_CARD_FLIPPED_STATES);
+        boolean[] cardMatchedStates = savedInstanceState.getBooleanArray(KEY_CARD_MATCHED_STATES);
+        int matchesFound = savedInstanceState.getInt(KEY_MATCHES_FOUND);
+        int firstPos = savedInstanceState.getInt(KEY_FIRST_SELECTED_POS);
+        int secondPos = savedInstanceState.getInt(KEY_SECOND_SELECTED_POS);
+
+        // Safety check: only proceed if the data exists.
+        if (cardIds != null && cardImages != null && cardFlippedStates != null && cardMatchedStates != null) {
+            List<Card> reconstructedCards = new ArrayList<>();
+
+            // Loop through the saved data and rebuild the list of Card objects.
+            for (int i = 0; i < cardIds.length; i++) {
+                // Use the constructor we added to Card.java
+                reconstructedCards.add(new Card(cardIds[i], cardImages[i], cardFlippedStates[i], cardMatchedStates[i]));
+            }
+
+            // Use the new constructor we added to MatchingGame.java to rebuild the game.
+            gameLogic = new MatchingGame(reconstructedCards, matchesFound, firstPos, secondPos);
+
+            // IMPORTANT: Update the UI to show the restored game.
+            updateUI();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -159,6 +240,8 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+
+
     private void restoreOrSetFromPreferences_AllAppAndGameSettings() {
         SharedPreferences sp = getDefaultSharedPreferences(this);
         mUseAutoSave = sp.getBoolean(mKEY_AUTO_SAVE, true);
@@ -166,7 +249,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showAbout() {
         showInfoDialog(MainActivity.this, "About Matching Game",
-                "Insert little bio here\n" +
+                "A simple children's matching game\n" +
                         "\nCreated by C. Mandel and S. Ginzburg\nSummer '25 - MCOO 255");
     }
 
