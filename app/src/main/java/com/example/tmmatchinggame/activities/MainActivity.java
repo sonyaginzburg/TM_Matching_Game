@@ -23,6 +23,7 @@ import android.os.Looper;
 import android.view.View;
 
 import com.example.tmmatchinggame.databinding.ActivityMainBinding;
+import com.google.gson.Gson;
 
 import android.view.Menu;
 import android.view.MenuItem;
@@ -56,6 +57,31 @@ public class MainActivity extends AppCompatActivity {
     private List<Card> uniqueCards;
 
     private ActivityMainBinding binding;
+    private Gson gson;
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        saveGameIfAutoSaveIsOn();
+    }
+
+    private void saveGameIfAutoSaveIsOn() {
+        SharedPreferences sp = getDefaultSharedPreferences(this);
+        // Use the key you defined in strings.xml.
+        // We use 'false' as the default here in case the preference file doesn't exist yet.
+        boolean isAutoSaveEnabled = sp.getBoolean(getString(R.string.auto_save_key), false);
+
+        if (isAutoSaveEnabled && gameLogic != null && !gameLogic.isGameOver()) {
+            // Convert the gameLogic object to a JSON string
+            String gameJson = gson.toJson(gameLogic);
+
+            // Save the JSON string to SharedPreferences with a specific key
+            sp.edit().putString("saved_game_json", gameJson).apply();
+        } else {
+            // If auto-save is off, or the game is over, ensure no old game is saved
+            sp.edit().remove("saved_game_json").apply();
+        }
+    }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -129,6 +155,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Initialize Gson
+        gson = new Gson();
+
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -136,7 +165,23 @@ public class MainActivity extends AppCompatActivity {
 
         setupFAB();
         setupCardViews();
-        setupGame();
+
+        //using auto-save
+        SharedPreferences sp = getDefaultSharedPreferences(this);
+        String gameJson = sp.getString("saved_game_json", null);
+
+        if (gameJson != null) {
+            // A saved game exists, so load it from the JSON string.
+            gameLogic = gson.fromJson(gameJson, MatchingGame.class);
+            // IMPORTANT: Clear the saved game so it doesn't load again on the next fresh start.
+            sp.edit().remove("saved_game_json").apply();
+        }
+
+        if (gameJson == null && savedInstanceState == null) {
+            setupGame();
+        }
+
+        updateUI();
     }
 
     private void setupCardViews() {
@@ -155,16 +200,17 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 resetGame();
-                Snackbar.make(view, "New Game Started", Snackbar.LENGTH_LONG)
-                        .setAnchorView(R.id.fab)
-                        .show();
             }
         });
     }
 
     private void resetGame() {
-        gameLogic.shuffleCards();
+        //gameLogic.shuffleCards(); instead calling brand new game instance?
+        setupGame();
         updateUI();
+        Snackbar.make(binding.getRoot(), "New Game Started", Snackbar.LENGTH_LONG)
+                .setAnchorView(R.id.fab)
+                .show();
     }
 
     private void setupGame() {
