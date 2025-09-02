@@ -20,9 +20,6 @@ import com.example.tmmatchinggame.R;
 public class Utils
 {
 
-    /*
-    Night Mode-related helper methods
-     */
     public static void setNightModeOnOffFromPreferenceValue(Context context, String keyNightMode) {
         setNightModeOnOrOff(isNightModePrefOn(context, keyNightMode));
     }

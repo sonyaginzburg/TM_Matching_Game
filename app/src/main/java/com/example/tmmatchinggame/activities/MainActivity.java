@@ -169,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupGame() {
         uniqueCards = new ArrayList<>();
-        uniqueCards.add(new Card(0, R.drawable.butterfly_tp));
+        uniqueCards.add(new Card(0, R.drawable.butterfly_tpf));
         uniqueCards.add(new Card(1, R.drawable.flower_tp));
         uniqueCards.add(new Card(2, R.drawable.sun_tp));
         uniqueCards.add(new Card(3, R.drawable.tree_tp));
