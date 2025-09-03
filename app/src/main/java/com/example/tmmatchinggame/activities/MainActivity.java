@@ -167,21 +167,27 @@ public class MainActivity extends AppCompatActivity {
         setupCardViews();
 
         //using auto-save
+        boolean loadedFromAutoSave = false; //flag
         SharedPreferences sp = getDefaultSharedPreferences(this);
         String gameJson = sp.getString("saved_game_json", null);
 
         if (gameJson != null) {
             // A saved game exists, so load it from the JSON string.
             gameLogic = gson.fromJson(gameJson, MatchingGame.class);
+            loadedFromAutoSave = true;
+
             // IMPORTANT: Clear the saved game so it doesn't load again on the next fresh start.
             sp.edit().remove("saved_game_json").apply();
         }
 
-        if (gameJson == null && savedInstanceState == null) {
+        // If not loaded from auto-save AND it's a completely fresh start (not a rotation)
+        if (!loadedFromAutoSave && savedInstanceState == null) {
             setupGame();
         }
 
-        updateUI();
+        if (loadedFromAutoSave || savedInstanceState == null) { // This condition is key
+            updateUI();
+        }
     }
 
     private void setupCardViews() {
